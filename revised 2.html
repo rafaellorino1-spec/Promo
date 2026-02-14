@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Letter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        /* Body & Background */
+        body {
+            margin: 0;
+            font-family: "Times New Roman", serif;
+            background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+            transition: background 4s ease;
+            overflow-x: hidden;
+        }
+
+        .day {
+            background: linear-gradient(to bottom, #fff8dc, #ffe680);
+        }
+
+        /* Falling Lemons */
+        .lemons span {
+            position: fixed;
+            top: -50px;
+            font-size: 25px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+
+        /* Glowing Particles */
+        .particles span {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            background: gold;
+            border-radius: 50%;
+            animation: glow 3s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { opacity: 0.2; }
+            to { opacity: 1; }
+        }
+
+        /* Sign-up Screen */
+        #signup-screen {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: rgba(17,17,17,0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            text-align: center;
+        }
+
+        #signup-screen h2 {
+            color: #FFD700;
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+
+        #signup-screen input {
+            display: block;
+            width: 300px;
+            padding: 10px;
+            margin: 10px auto;
+            border-radius: 5px;
+            border: none;
+            font-size: 18px;
+        }
+
+        #signup-screen button {
+            padding: 10px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 5px;
+            background: #FFD700;
+            color: #111;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        #signup-error {
+            color: #FF6666;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Envelope Screen */
+        #envelope-screen {
+            display: none;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            perspective: 1000px;
+            z-index: 999;
+        }
+
+        .envelope {
+            font-size: 60px;
+            cursor: pointer;
+            text-align: center;
+            color: white;
+            animation: pulse 2s infinite;
+            transform-style: preserve-3d;
+            transition: transform 0.8s ease-in-out;
+        }
+
+        .envelope p {
+            font-size: 20px;
+            margin-top: 15px;
+        }
+
+        .envelope.open {
+            transform: rotateX(-90deg);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Letter Container */
+        .letter-container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 50px;
+            background: rgba(253,245,230,0.95);
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.4);
+            position: relative;
+            z-index: 2;
+        }
+
+        .letter-container h1 {
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 42px;
+            color: #FFD700;
+            margin-bottom: 40px;
+        }
+
+        .inline-photo {
+            width: 160px;
+            margin: 0 15px 15px 0;
+            border-radius: 15px;
+            float: left;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .inline-photo.right {
+            float: right;
+            margin: 0 0 15px 15px;
+        }
+
+        .letter p {
+            font-size: 21px;
+            line-height: 2;
+            text-align: justify;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .letter p.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Signature */
+        .signature {
+            font-family: 'Great Vibes', cursive;
+            color: #FFD700;
+            font-size: 28px;
+            margin-top: 20px;
+        }
+
+        /* Magical Paper & Sparks */
+        .letter-paper {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(253,245,230,0.95);
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.4);
+            transform: translate(-50%, -50%) scale(0);
+            transition: all 0.4s ease-out;
+            z-index: 1001;
+        }
+
+        .magic-spark {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1002;
+            animation: spark-move 0.6s forwards;
+        }
+
+        @keyframes spark-move {
+            to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Falling Lemons -->
+    <div class="lemons"></div>
+
+    <!-- Sign-up Screen -->
+    <div id="signup-screen">
+        <h2>Sign Up to Open</h2>
+        <input type="text" id="fullName" placeholder="Your Full Name">
+        <input type="text" id="partnerName" placeholder="Partner's Full Name *">
+        <input type="date" id="firstDate" placeholder="Date First Partners *">
+        <button onclick="checkSignup()">Submit</button>
+        <div id="signup-error"></div>
+    </div>
+
+    <!-- Envelope Screen -->
+    <div id="envelope-screen">
+        <div class="envelope" onclick="openLetter()">
+            💌
+            <p>Click to Open</p>
+        </div>
+    </div>
+
+    <!-- Main Letter -->
+    <div id="main-content" style="display:none;">
+        <div class="letter-container">
+            <h1>Happy Valentine’s, My Lemon 🍋</h1>
+            <div class="letter">
+                <p><img src="https://i.imgur.com/PMBWdH9.jpeg" class="inline-photo left">There are many Taylor jargons here, so you might not get the context somehow, hehe.</p>
+                <p>Let me start this first long message by saying that you saved my heart from drowning. Say I’m exaggerating, but you revived me from the fate of Ophelia. I’ve got lots of words to utter about how much you treat me not just as your partner, but as the love of your life—like it’s forever.</p>
+                <p><img src="https://i.imgur.com/s3qJY0f.jpeg" class="inline-photo right">You taught me so many things that I’ve got to explore more deeply about how life practically goes when you’re in a relationship with your lover. The second time I entered my lover era—or let me say, more like “the life of a showgirl” era—I gave my heart (which was fully reset at that time) a second chance to love.</p>
+                <p><img src="https://i.imgur.com/cHVozLy.jpeg" class="inline-photo left">The difference is that this time, it’s a love that is worth pursuing, and I found that in you, oh God!! Time after time, you’re always being that “little bit of a lot.” You exceeded expectations, you make me feel special, and you are open-eyed and open-mouthed about everything.</p>
+                <p><img src="https://i.imgur.com/GR1Iorp.jpeg" class="inline-photo right">You are authentic. You are raw. You are confident. You are gorgeous (so take that dress off 😏). You are sweet. Sometimes sassy. You being you is the reason I love you more and more.</p>
+                <p>Not to mention… well, you know that! 🙂</p>
+                <p>To think how far we’ve come in this continuous 8-month relationship, it’s wonderful to look back at how deeply we know each other and how we apply that in our everyday experiences—the good and the bad. Everything.</p>
+                <p>Well, the fights, often in the middle of the night, are part of it, which makes us stronger. But that is also the time when we reflect on the things we’ve done. Whoever’s fault it is, one thing remains the same: we still love each other.</p>
+                <p>Our lapses are sometimes caused by too much anger (well, let’s admit that—nothing will be lost) whenever we don’t have enough information about what we’re both doing.</p>
+                <p>We choose to stay in love in spite of all that.</p>
+                <p><img src="https://i.imgur.com/ya7Hwah.jpeg" class="inline-photo left">When I’m with you, I always feel like a baby, ehe. I always need that hug, that kiss—everything, my dear!! The best thing that’s ever been mine.</p>
+                <p>The instant shift from my tortured era to my happiest era was unimaginable when we started being together, but it’s real and it happened. We cherish every memory with each other—every stupid, cringe, happy, and sad one of them. This love will always be ours!!</p>
+                <p>How lucky and thankful I am to have met you (I wish it could’ve been earlier, ehe)! You contributed to my growth as a person, and so did I, which is also the strongest foundation for our growth as lovers.</p>
+                <p>I feel so Emma writing this long letter to you, my dear. I know that many Peter-ed things may come, but we’ll always make the sparks fly, the Opalite sky shine, and the castle remain uncrumbled. You’re that invisible string all along, which has now turned out to be my visible and woven string.</p>
+
+                <!-- New Bottom Right Image -->
+                <p><img src="https://i.imgur.com/4PvD3yI.jpeg" class="inline-photo right"></p>
+
+                <p><strong>I love you, my Lemon!!<br>
+                I love you, Shanayah Velasquez.<br>
+                I love you, Karl James Lorino (soon).<br><br>
+                Happy Valentine’s!! 💛💙</strong></p>
+                <p class="signature">– Raf</p>
+            </div>
+        </div>
+        <div class="particles"></div>
+        <audio id="bg-music" loop>
+            <source src="enchanted.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // Falling lemons
+        const lemonContainer = document.querySelector(".lemons");
+        for (let i = 0; i < 15; i++) {
+            let lemon = document.createElement("span");
+            lemon.innerHTML = "🍋";
+            lemon.style.left = Math.random() * 100 + "vw";
+            lemon.style.animationDuration = (5 + Math.random() * 5) + "s";
+            lemonContainer.appendChild(lemon);
+        }
+
+        // Glowing particles
+        const particleContainer = document.querySelector(".particles");
+        for (let i = 0; i < 40; i++) {
+            let p = document.createElement("span");
+            p.style.left = Math.random() * 100 + "vw";
+            p.style.top = Math.random() * 100 + "vh";
+            particleContainer.appendChild(p);
+        }
+
+        // Sign-up validation
+        function checkSignup() {
+            const partnerName = document.getElementById('partnerName').value.trim();
+            const firstDate = document.getElementById('firstDate').value;
+            const errorDiv = document.getElementById('signup-error');
+
+            if (partnerName !== "Rafael Tura Lorino" || firstDate !== "2025-06-04") {
+                errorDiv.textContent = "Incorrect! Please check your answers.";
+                return;
+            }
+
+            document.getElementById('signup-screen').style.display = "none";
+            document.getElementById('envelope-screen').style.display = "flex";
+        }
+
+        // Envelope click opens letter with magical paper & sparks
+        function openLetter() {
+            const envelope = document.querySelector(".envelope");
+            const main = document.getElementById("main-content");
+            const letter = document.querySelector(".letter-container");
+            const music = document.getElementById("bg-music");
+
+            // flap animation
+            envelope.classList.add("open");
+
+            // Create magical paper
+            let paper = document.createElement("div");
+            paper.className = "letter-paper";
+            document.body.appendChild(paper);
+
+            // Animate paper expansion
+            setTimeout(() => {
+                paper.style.width = "90%";
+                paper.style.height = "80%";
+                paper.style.transform = "translate(-50%,-50%) scale(1)";
+            }, 50);
+
+            // Generate sparks
+            setTimeout(() => {
+                for (let i = 0; i < 30; i++) {
+                    let spark = document.createElement("div");
+                    spark.className = "magic-spark";
+                    spark.style.left = (window.innerWidth/2 + (Math.random()*100-50)) + "px";
+                    spark.style.top = (window.innerHeight/2 + (Math.random()*50-25)) + "px";
+                    let dx = (Math.random()*200-100) + "px";
+                    let dy = (Math.random()*200-100) + "px";
+                    spark.style.setProperty("--dx", dx);
+                    spark.style.setProperty("--dy", dy);
+                    document.body.appendChild(spark);
+                    setTimeout(() => spark.remove(), 600);
+                }
+            }, 400);
+
+            // Reveal letter after effect
+            setTimeout(() => {
+                paper.remove();
+                envelope.parentElement.style.display = "none";
+                main.style.display = "block";
+                document.body.classList.add("day");
+
+                // reveal paragraphs one by one
+                const paragraphs = document.querySelectorAll('.letter p');
+                let i = 0;
+                const revealInterval = setInterval(() => {
+                    if (i < paragraphs.length) {
+                        paragraphs[i].classList.add('show');
+                        i++;
+                    } else clearInterval(revealInterval);
+                }, 600);
+
+                // fade-in music
+                if (music) {
+                    music.volume = 0;
+                    music.play();
+                    let fade = setInterval(() => {
+                        if (music.volume < 1) music.volume = Math.min(music.volume + 0.02, 1);
+                        else clearInterval(fade);
+                    }, 200);
+                }
+            }, 1000); // total delay for paper + spark
+        }
+    </script>
+</body>
+</html>
